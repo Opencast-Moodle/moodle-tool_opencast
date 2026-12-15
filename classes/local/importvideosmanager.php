@@ -396,6 +396,20 @@ class importvideosmanager {
     }
 
     /**
+     * Checks if a series is mapped to the given course.
+     *
+     * @param int $ocinstanceid Opencast instance id.
+     * @param int $courseid The course id.
+     * @param string $seriesid The series id.
+     * @return bool
+     */
+    public static function is_course_series(int $ocinstanceid, int $courseid, string $seriesid): bool {
+        $apibridge = apibridge::get_instance($ocinstanceid);
+        $courseseries = array_column($apibridge->get_course_series($courseid), 'series');
+        return in_array($seriesid, $courseseries, true);
+    }
+
+    /**
      * Helperfunction to duplicate the videos which have been selected during manual import.
      *
      * @param int $ocinstanceid Opencast instance id.
@@ -592,12 +606,23 @@ class importvideosmanager {
     public static function change_acl($ocinstanceid, $sourcecourseid, $sourcecourseseries, $targetcourseid) {
         global $USER, $PAGE;
 
+        // Check the capabilities in the source and target course.
+        require_capability('tool/opencast:manualimportsource', context_course::instance($sourcecourseid));
+        require_capability('tool/opencast:manualimporttarget', context_course::instance($targetcourseid));
+
         // Initialize the result as empty object to handle it later on.
         $aclchangeresult = new stdClass();
 
         // Assuming that everything goes fine, we define the return result variable.
         $aclchangeresult->message = get_string('importvideos_importjobaclchangedone', 'tool_opencast');
         $aclchangeresult->type = notification::NOTIFY_SUCCESS;
+
+        // The series must belong to the source course, otherwise any series could be imported.
+        if (!self::is_course_series($ocinstanceid, $sourcecourseid, $sourcecourseseries)) {
+            $aclchangeresult->message = get_string('importvideos_importjobaclchangeseriesfailed', 'tool_opencast');
+            $aclchangeresult->type = notification::NOTIFY_ERROR;
+            return $aclchangeresult;
+        }
 
         // Get an APIbridge instance.
         $apibridge = apibridge::get_instance($ocinstanceid);
