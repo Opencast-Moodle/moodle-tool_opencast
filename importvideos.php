@@ -119,6 +119,11 @@ if ($importmode == 'acl') {
     }
 }
 
+// Check if the user is allowed to import from the source course.
+foreach (array_filter([$importid, $sourcecourseid]) as $id) {
+    require_capability('tool/opencast:manualimportsource', context_course::instance($id));
+}
+
 // Get renderer.
 $renderer = $PAGE->get_renderer('tool_opencast', 'importvideos');
 $importvideosform = null;
@@ -261,6 +266,13 @@ switch ($step) {
         $step = 3;
 
         if (!$jumpto4) {
+            // The series must belong to the source course.
+            if (
+                $sourcecourseseries &&
+                !importvideosmanager::is_course_series($ocinstanceid, $sourcecourseid, $sourcecourseseries)
+            ) {
+                throw new moodle_exception('importvideos_importjobaclchangeseriesfailed', 'tool_opencast', $redirecturloverview);
+            }
             if ($importmode == 'acl') {
                 $importvideosform = new importvideos_step3_form_acl(
                     null,
