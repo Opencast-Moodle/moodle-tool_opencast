@@ -332,6 +332,11 @@ class tool_opencast_external extends external_api {
             ]
         );
 
+        // Validate context and capability.
+        $context = context_system::instance();
+        self::validate_context($context);
+        require_capability('moodle/site:config', $context);
+
         // Get a customized api instance to use.
         $customizedapi = \tool_opencast\local\api::get_instance(null, [], [
                 'apiurl' => $params['apiurl'],
@@ -381,6 +386,11 @@ class tool_opencast_external extends external_api {
                 'ocinstanceid' => $ocinstanceid,
             ]
         );
+
+        // Validate context and capability.
+        $context = context_system::instance();
+        self::validate_context($context);
+        require_capability('moodle/site:config', $context);
 
         // Get a customized api instance to use.
         $api = \tool_opencast\local\api::get_instance($params['ocinstanceid']);
