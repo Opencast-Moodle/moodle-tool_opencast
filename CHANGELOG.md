@@ -1,6 +1,13 @@
 CHANGELOG
 =========
 
+5.2.1 (2026-12-15)
+------------------
+* [FIXED] Only warn about missing series ID when backup has series data (#123)
+* [FIXED] Refactor JWT Player and h5p upgrade fixes (#124)
+* [FIXED] Broken access control in ACL import
+* [FIXED] Unauthenticated-reachable SSRF
+
 5.2.0 (2026-09-26)
 ------------------
 * Moodle 5.2 compatible version
