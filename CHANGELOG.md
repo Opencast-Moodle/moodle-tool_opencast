@@ -1,6 +1,10 @@
 CHANGELOG
 =========
 
+4.5.9 (2026-12-18)
+------------------
+* [SECURITY FIX] Backport fix for unauthenticated SSRF vulnerability (GHSA-wfcm-r5xr-6x29).
+
 4.5.7 (2026-07-24)
 ------------------
 * [FIX] Error with missing H5P-libraries in vanilla installation
